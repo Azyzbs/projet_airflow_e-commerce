@@ -33,7 +33,7 @@ pipeline {
                 dir("${PROJECT_DIR}") {
                     sh '''
                         SCHEDULER=$(docker ps --filter "name=airflow-scheduler" --format "{{.Names}}" | head -n1)
-                        docker exec ${SCHEDULER} rm -rf /opt/airflow/tests /opt/airflow/pytest-report.xml
+                        docker exec -u 0 ${SCHEDULER} rm -rf /opt/airflow/tests /opt/airflow/pytest-report.xml
                         docker cp tests ${SCHEDULER}:/opt/airflow/tests
                         STATUS=0
                         docker exec -e PYTHONPATH=/opt/airflow ${SCHEDULER} \
