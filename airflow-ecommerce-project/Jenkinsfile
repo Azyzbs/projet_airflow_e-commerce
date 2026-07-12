@@ -34,10 +34,12 @@ pipeline {
                     sh '''
                         SCHEDULER=$(docker ps --filter "name=airflow-scheduler" --format "{{.Names}}" | head -n1)
                         docker cp tests ${SCHEDULER}:/opt/airflow/tests
+                        STATUS=0
                         docker exec -e PYTHONPATH=/opt/airflow ${SCHEDULER} \
                             python -m pytest /opt/airflow/tests -v \
-                            --junitxml=/opt/airflow/pytest-report.xml
-                        docker cp ${SCHEDULER}:/opt/airflow/pytest-report.xml pytest-report.xml
+                            --junitxml=/opt/airflow/pytest-report.xml || STATUS=$?
+                        docker cp ${SCHEDULER}:/opt/airflow/pytest-report.xml pytest-report.xml || true
+                        exit $STATUS
                     '''
                 }
             }

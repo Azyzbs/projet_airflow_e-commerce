@@ -175,6 +175,8 @@ def _calculer_indicateurs(**context):
     ti = context["ti"]
     df = _lire_donnees_propres(ti)
 
+    df["date"] = pd.to_datetime(df["date"], errors="coerce")
+
     nb_commandes = int(df["order_id"].nunique())
     nb_clients = int(df["client"].nunique())
     chiffre_affaires = float(df["montant"].sum())
