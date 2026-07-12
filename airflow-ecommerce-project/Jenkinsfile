@@ -22,7 +22,7 @@ pipeline {
                         python3 -m venv ${VENV}
                         . ${VENV}/bin/activate
                         pip install --upgrade pip
-                        pip install -r requirements.txt
+                        pip install -r requirements-ci.txt
                     '''
                 }
             }
@@ -32,8 +32,12 @@ pipeline {
             steps {
                 dir("${PROJECT_DIR}") {
                     sh '''
-                        . ${VENV}/bin/activate
-                        pytest tests/ -v --junitxml=pytest-report.xml
+                        SCHEDULER=$(docker ps --filter "name=airflow-scheduler" --format "{{.Names}}" | head -n1)
+                        docker cp tests ${SCHEDULER}:/opt/airflow/tests
+                        docker exec -e PYTHONPATH=/opt/airflow ${SCHEDULER} \
+                            python -m pytest /opt/airflow/tests -v \
+                            --junitxml=/opt/airflow/pytest-report.xml
+                        docker cp ${SCHEDULER}:/opt/airflow/pytest-report.xml pytest-report.xml
                     '''
                 }
             }
